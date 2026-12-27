@@ -1,174 +1,48 @@
-# Spotify Playlist Manager
+# Spotify Tracklab
 
-Web application for advanced Spotify playlist management with search, filtering, and bulk operations.
+Combine playlists, albums and search results into one track list, clean it up, and save it back to Spotify as a new playlist.
 
-![Spotify Playlist Manager Preview](public/images/preview.png)
+![Selecting playlists to load tracks from](docs/screenshots/playlists.png)
 
 ## Features
 
-- **Multi-source track aggregation**: Combine tracks from multiple playlists and albums
-- **Search integration**: Search Spotify's entire catalog for tracks, albums, and artists
-- **Advanced filtering**: Filter by artist, album, track name, or audio features
-- **Bulk operations**: Select, deselect, and manage multiple tracks simultaneously
-- **Playlist creation**: Save filtered selections as new Spotify playlists
-- **Album browsing**: Browse and add entire albums to your selection
+- **Combine sources:** load tracks from several playlists, saved albums and Spotify search at once
+- **Clean up:** filter, sort, spot duplicates, and select by track or album
+- **Save:** turn the selection into a new Spotify playlist
+- **Bulk import:** paste a plain-text song list and match each line to a Spotify track
+- **Manage playlists:** change visibility or delete many playlists in one go
 
-## Architecture
+| Manage tracks | Bulk import |
+| --- | --- |
+| ![Filtering and selecting tracks](docs/screenshots/tracks.png) | ![Matching a pasted song list](docs/screenshots/import.png) |
 
-### Tech Stack
+<sub>Screenshots use demo data.</sub>
 
-- **Framework**: Next.js 15 (App Router) with TypeScript
-- **Authentication**: NextAuth.js v5 with Spotify OAuth
-- **State Management**: Zustand for client-side state
-- **UI Components**: shadcn/ui with Radix UI primitives
-- **Styling**: Tailwind CSS
-- **Data Fetching**: Server Actions with streaming responses
+## Tech stack
 
-### Project Structure
+Next.js 16 (App Router, Server Actions), React 19, TypeScript, Auth.js, Zustand, Tailwind CSS, shadcn/ui
 
-```
-spotify-playlist-tool/
-├── app/                    # Next.js App Router
-│   ├── api/               # API routes
-│   │   └── auth/         # NextAuth.js endpoints
-│   ├── dashboard/        # Main application page
-│   └── layout.tsx        # Root layout with providers
-├── components/            # React components
-│   ├── albums/           # Album-related components
-│   ├── playlists/        # Playlist management
-│   ├── search/           # Search functionality
-│   ├── tracks/           # Track management
-│   └── ui/              # Reusable UI components
-├── lib/                   # Core libraries
-│   ├── actions/          # Server Actions
-│   └── spotify/          # Spotify API integration
-├── stores/               # Zustand stores
-└── types/                # TypeScript definitions
-```
+## How it works
 
-## Installation
+- **Loading:** library pages and playlists are fetched in parallel, then tracks are deduplicated by ID.
+- **Rate limits:** bulk edits run three at a time, and visibility changes respect Spotify's `Retry-After` header.
+- **Bulk import:** Gemini parses the pasted list if an API key is set. Otherwise, or if the call fails, a rule-based parser takes over.
+- **Sessions:** expired Spotify tokens are refreshed automatically.
 
-### Prerequisites
+## Run locally
 
-- Node.js 18+ 
-- npm or pnpm
-- Spotify Developer account
+You need Node.js 20.9+, a [Spotify app](https://developer.spotify.com/dashboard) and an HTTPS tunnel such as [ngrok](https://ngrok.com), because Spotify doesn't accept `localhost` redirect URIs.
 
-### Setup
+1. Install the dependencies and create your env file:
 
-1. Clone repository:
-```bash
-git clone <repository-url>
-cd spotify-playlist-tool
-npm install
-```
+   ```bash
+   git clone https://github.com/mathiswi/spotify-playlist-tool.git
+   cd spotify-playlist-tool
+   npm install
+   cp .env.example .env
+   ```
 
-2. Configure Spotify App:
-   - Visit [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)
-   - Create new application
-   - Add redirect URI: `http://localhost:3000/api/auth/callback/spotify`
-   - Note Client ID and Client Secret
-
-3. Configure environment:
-```bash
-cp .env.example .env.local
-```
-
-Edit `.env.local`:
-```env
-NEXTAUTH_SECRET=<generate-with-openssl-rand-base64-32>
-NEXTAUTH_URL=http://localhost:3000
-AUTH_SPOTIFY_ID=<spotify-client-id>
-AUTH_SPOTIFY_SECRET=<spotify-client-secret>
-```
-
-4. Start development server:
-```bash
-npm run dev
-```
-
-## API Integration
-
-### Authentication Flow
-
-The application uses NextAuth.js with Spotify OAuth provider. Required scopes:
-- `user-read-private`
-- `user-read-email`
-- `playlist-read-private`
-- `playlist-read-collaborative`
-- `playlist-modify-public`
-- `playlist-modify-private`
-
-### Server Actions
-
-Key server actions in `lib/actions/`:
-
-- `fetchUserPlaylists()`: Retrieve user's playlists
-- `fetchPlaylistTracks()`: Load tracks from selected playlists
-- `fetchAlbumTracks()`: Load tracks from albums
-- `searchSpotify()`: Search Spotify catalog
-- `createPlaylist()`: Create new playlist with selected tracks
-
-### State Management
-
-Zustand store (`stores/trackStore.ts`) manages:
-- Track selection state
-- Filtering and sorting
-- Playlist metadata
-- Search results
-- UI state
-
-## Development
-
-### Available Scripts
-
-```bash
-npm run dev       # Development server with Turbopack
-npm run build     # Production build
-npm run start     # Production server
-npm run lint      # ESLint validation
-```
-
-### Key Dependencies
-
-- `next`: 15.4.4
-- `next-auth`: 5.0.0-beta
-- `zustand`: 5.0.6
-- `@tanstack/react-table`: 8.21.3
-- `@radix-ui/*`: UI primitives
-- `lucide-react`: Icons
-
-## Deployment
-
-### Vercel
-
-1. Connect GitHub repository to Vercel
-2. Configure environment variables in Vercel dashboard
-3. Update Spotify redirect URI to production URL
-4. Deploy
-
-### Environment Variables
-
-Production requires:
-- `NEXTAUTH_SECRET`: Secure random string
-- `NEXTAUTH_URL`: Production URL
-- `AUTH_SPOTIFY_ID`: Spotify Client ID
-- `AUTH_SPOTIFY_SECRET`: Spotify Client Secret
-
-## Performance Considerations
-
-- Server Actions use streaming for large playlist fetches
-- Track data is paginated (50 items per request)
-- Client-side filtering for responsive UI
-- Debounced search input
-
-## Security
-
-- OAuth tokens stored in encrypted JWT
-- Server-side API calls only
-- CSRF protection via NextAuth
-- Environment variables for sensitive data
-
-## License
-
-MIT
+2. Start the tunnel with `ngrok http 3000`.
+3. In your Spotify app, add the redirect URI `https://<your-tunnel>/api/auth/callback/spotify`.
+4. Fill in `.env`. Use the tunnel URL for `NEXTAUTH_URL`, and generate `NEXTAUTH_SECRET` with `openssl rand -base64 32`. `GEMINI_API_KEY` is optional.
+5. Run `npm run dev` and open the tunnel URL.

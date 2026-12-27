@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Tracklab",
+  title: "Spotify Tracklab",
   description: "A studio for your Spotify library — aggregate, filter, and craft playlists.",
 };
 

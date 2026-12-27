@@ -41,10 +41,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-/lib/generated/prisma
-
-# old repository files
-/old-repo
-
 # local working plans
 /tasks

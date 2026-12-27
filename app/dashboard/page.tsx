@@ -23,7 +23,7 @@ export default async function DashboardPage() {
           <div className="flex items-start justify-between">
             <div>
               <h1 className="text-3xl font-bold text-gray-900">
-                Spotify Playlist Manager
+                Spotify Tracklab
               </h1>
               <p className="text-gray-600 mt-2">
                 Select playlists, aggregate tracks, and create new playlists with advanced filtering

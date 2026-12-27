@@ -119,7 +119,7 @@ export function SavePlaylistDialog({ tracks }: SavePlaylistDialogProps) {
                 id="description"
                 value={playlistDescription}
                 onChange={(e) => setPlaylistDescription(e.target.value)}
-                placeholder="Created with Spotify Playlist Tool"
+                placeholder="Created with Spotify Tracklab"
               />
             </div>
             

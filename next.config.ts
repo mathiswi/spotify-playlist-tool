@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Spotify rejects localhost redirect URIs, so local development runs through a tunnel.
+  allowedDevOrigins: ['*.ngrok-free.app'],
   images: {
     remotePatterns: [
       {
