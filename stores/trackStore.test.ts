@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fetchMultiplePlaylistTracks } from '@/lib/actions/playlist-actions'
+import { fetchMultiplePlaylistTracks } from '@/lib/actions/playlists'
 import type { SpotifyPlaylist, SpotifyPlaylistTrack } from '@/types/spotify'
 import { useTrackStore } from './trackStore'
 
-vi.mock('@/lib/actions/playlist-actions', () => ({
-  fetchMultiplePlaylistTracks: vi.fn(),
+vi.mock('@/lib/actions/playlists', () => ({ fetchMultiplePlaylistTracks: vi.fn() }))
+vi.mock('@/lib/actions/albums', () => ({
   fetchUserSavedAlbums: vi.fn(),
   fetchAlbumTracks: vi.fn(),
 }))

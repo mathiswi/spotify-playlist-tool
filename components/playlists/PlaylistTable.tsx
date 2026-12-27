@@ -6,8 +6,8 @@ import {
   fetchUserPlaylists,
   updateMultiplePlaylistPrivacy,
   deleteMultiplePlaylists,
-  getRecentlyPlayedContextMap,
-} from '@/lib/actions/playlist-actions'
+} from '@/lib/actions/playlists'
+import { getRecentlyPlayedContextMap } from '@/lib/actions/recently-played'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useToast } from '@/hooks/use-toast'

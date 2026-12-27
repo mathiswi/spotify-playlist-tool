@@ -1,7 +1,8 @@
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import { SpotifyPlaylist, EnrichedTrack, SpotifyTrack } from '@/types/spotify'
-import { fetchMultiplePlaylistTracks, fetchUserSavedAlbums, fetchAlbumTracks } from '@/lib/actions/playlist-actions'
+import { fetchMultiplePlaylistTracks } from '@/lib/actions/playlists'
+import { fetchUserSavedAlbums, fetchAlbumTracks } from '@/lib/actions/albums'
 
 export interface Album {
   id: string

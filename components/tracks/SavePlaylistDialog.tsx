@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { EnrichedTrack } from '@/types/spotify'
-import { createSpotifyPlaylist, addTracksToSpotifyPlaylist } from '@/lib/actions/playlist-actions'
+import { createSpotifyPlaylist, addTracksToSpotifyPlaylist } from '@/lib/actions/playlists'
 import { useToast } from '@/hooks/use-toast'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
