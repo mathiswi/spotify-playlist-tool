@@ -12,7 +12,6 @@ export default async function DashboardPage() {
 
   // Check if session has invalid tokens
   if (!session.token?.accessToken || !session.token?.refreshToken) {
-    console.log('Dashboard: Invalid session tokens, redirecting to home')
     redirect('/')
   }
 

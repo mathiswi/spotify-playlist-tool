@@ -18,7 +18,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth((req) => ({
 
       // If token is invalid, mark session as invalid
       if (!token.accessToken || !token.refreshToken) {
-        console.log('Session has invalid tokens, forcing re-authentication')
         session.token = { ...token, accessToken: null, refreshToken: null }
         // Add error property for invalid session
         Object.assign(session, { error: "RefreshAccessTokenError" })
@@ -43,7 +42,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth((req) => ({
         }
 
         try {
-          console.log('Token expired, refreshing...')
           const response = await fetch('https://accounts.spotify.com/api/token', {
             method: 'POST',
             headers: {
@@ -59,7 +57,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth((req) => ({
           
           if (response.ok) {
             const refreshedTokens = await response.json()
-            console.log('Token refreshed successfully')
             return {
               ...token,
               accessToken: refreshedTokens.access_token,
@@ -69,18 +66,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth((req) => ({
           } else {
             const errorText = await response.text()
             console.error('Failed to refresh token:', response.status, response.statusText, errorText)
-            
-            // Check for specific error types
-            const isTokenRevoked = errorText.includes('invalid_grant') || 
-                                  errorText.includes('Refresh token revoked') ||
-                                  (response.status === 400 && errorText.includes('invalid_grant'))
-            
-            if (isTokenRevoked) {
-              console.log('Refresh token revoked (invalid_grant), clearing session to force re-authentication')
-            } else {
-              console.log('Other refresh error:', errorText)
-            }
-            
+
             // If refresh fails, clear the token to force re-authentication
             return { ...token, accessToken: null, refreshToken: null, expires_at: null }
           }

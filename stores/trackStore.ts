@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import { SpotifyPlaylist, EnrichedTrack, SpotifyTrack } from '@/types/spotify'
-import { fetchPlaylistTracks, fetchMultiplePlaylistTracks, fetchUserSavedAlbums, fetchAlbumTracks } from '@/lib/actions/playlist-actions'
+import { fetchMultiplePlaylistTracks, fetchUserSavedAlbums, fetchAlbumTracks } from '@/lib/actions/playlist-actions'
 
 export interface Album {
   id: string
@@ -54,7 +54,6 @@ interface TrackStore {
   // Album selection actions
   getAvailableAlbums: () => Album[]
   toggleAlbumSelection: (albumId: string) => void
-  selectAllAlbums: () => void
   selectAlbumsByIds: (albumIds: string[]) => void
   clearAlbumSelection: () => void
   loadTracksFromSelectedAlbums: () => Promise<void>
@@ -347,22 +346,6 @@ export const useTrackStore = create<TrackStore>()(
     }
     
     set({ selectedAlbums: newAlbumSelection, selectedTracks: newTrackSelection })
-  },
-
-  selectAllAlbums: () => {
-    const { getAvailableAlbums, enrichedTracks } = get()
-    const albums = getAvailableAlbums()
-    const selectedAlbums = new Set(albums.map(album => album.id))
-    
-    // Select tracks that belong to these albums
-    const selectedTracks = new Set<string>()
-    enrichedTracks.forEach(track => {
-      if (selectedAlbums.has(track.album.id)) {
-        selectedTracks.add(track.id)
-      }
-    })
-    
-    set({ selectedAlbums, selectedTracks })
   },
 
   clearAlbumSelection: () => set({ selectedAlbums: new Set(), selectedTracks: new Set() }),

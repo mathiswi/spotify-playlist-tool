@@ -179,45 +179,6 @@ export async function fetchMultiplePlaylistTracks(playlistIds: string[]): Promis
   return trackMap
 }
 
-export async function fetchAlbumTrackCounts(albumIds: string[]): Promise<Map<string, number>> {
-  const headers = await getAuthHeaders()
-  const trackCounts = new Map<string, number>()
-  
-  // Batch album requests (50 at a time max)
-  const batchSize = 20
-  const batches = []
-  
-  for (let i = 0; i < albumIds.length; i += batchSize) {
-    const batch = albumIds.slice(i, i + batchSize)
-    batches.push(batch)
-  }
-  
-  const promises = batches.map(async (batch) => {
-    const response = await fetch(
-      `https://api.spotify.com/v1/albums?ids=${batch.join(',')}`,
-      { headers }
-    )
-    
-    if (!response.ok) {
-      throw new Error(`Failed to fetch album details: ${response.statusText}`)
-    }
-    
-    const data = await response.json()
-    return data.albums || []
-  })
-  
-  const results = await Promise.all(promises)
-  
-  // Flatten results and build track count map
-  results.flat().forEach((album: SpotifyAlbum | null) => {
-    if (album?.id) {
-      trackCounts.set(album.id, album.total_tracks || 0)
-    }
-  })
-  
-  return trackCounts
-}
-
 export async function fetchAlbumTracks(albumIds: string[]): Promise<EnrichedTrack[]> {
   const headers = await getAuthHeaders()
   const tracks: EnrichedTrack[] = []
@@ -347,32 +308,6 @@ export async function getRecentlyPlayedContextMap(): Promise<RecentlyPlayedMaps>
   return maps
 }
 
-export async function fetchPlaylistTracks(playlistId: string): Promise<SpotifyPlaylistTrack[]> {
-  const headers = await getAuthHeaders()
-  const tracks: SpotifyPlaylistTrack[] = []
-  let offset = 0
-  const limit = 50
-
-  while (true) {
-    const response = await fetch(
-      `https://api.spotify.com/v1/playlists/${playlistId}/tracks?limit=${limit}&offset=${offset}`,
-      { headers }
-    )
-    
-    if (!response.ok) {
-      throw new Error(`Failed to fetch tracks for playlist ${playlistId}: ${response.statusText}`)
-    }
-    
-    const data = await response.json()
-    tracks.push(...data.items)
-    
-    if (!data.next) break
-    offset += limit
-  }
-
-  return tracks
-}
-
 export async function createSpotifyPlaylist(name: string, description?: string, isPublic: boolean = false) {
   const headers = await getAuthHeaders()
   
@@ -452,7 +387,7 @@ async function runWithConcurrency<T, R>(
   return results
 }
 
-export async function updatePlaylistPrivacy(playlistId: string, isPublic: boolean) {
+async function updatePlaylistPrivacy(playlistId: string, isPublic: boolean) {
   const headers = await getAuthHeaders()
 
   let retries = 5
