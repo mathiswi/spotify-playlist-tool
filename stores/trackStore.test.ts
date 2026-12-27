@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { fetchAlbumTracks } from '@/lib/actions/albums'
 import { fetchMultiplePlaylistTracks } from '@/lib/actions/playlists'
-import type { SpotifyPlaylist, SpotifyPlaylistTrack } from '@/types/spotify'
+import type { EnrichedTrack, SpotifyPlaylist, SpotifyPlaylistTrack } from '@/types/spotify'
 import { useTrackStore } from './trackStore'
 
 vi.mock('@/lib/actions/playlists', () => ({ fetchMultiplePlaylistTracks: vi.fn() }))
@@ -69,6 +70,35 @@ describe('loading tracks from playlists', () => {
 
     expect(store().error).toBe('Spotify is down')
     expect(store().isLoading).toBe(false)
+  })
+})
+
+describe('adding tracks that are already loaded', () => {
+  const d = playlistTrack('D', 'Zebra', 400)
+  const selectedIds = () => store().getSelectedTracks().map((track) => track.id)
+
+  it('keeps one copy when an album overlaps a playlist', async () => {
+    vi.mocked(fetchAlbumTracks).mockResolvedValue(
+      [a, d].map(({ track }) => ({ ...track, playlistId: 'album-1', playlistName: 'Album' })) as EnrichedTrack[]
+    )
+    store().toggleAlbumSelection('1')
+    await store().loadTracksFromSelectedAlbums()
+
+    expect(selectedIds()).toEqual(['A', 'B', 'C', 'D'])
+    expect(store().enrichedTracks[0].isDuplicate).toBe(true)
+  })
+
+  it('keeps one copy when a song is imported again', () => {
+    store().addSearchedTracks([a.track, d.track, d.track])
+
+    expect(selectedIds()).toEqual(['A', 'B', 'C', 'D'])
+  })
+
+  it('selects an imported song that was loaded but deselected', () => {
+    store().toggleTrackSelection('A')
+    store().addSearchedTracks([a.track])
+
+    expect(selectedIds()).toEqual(['A', 'B', 'C'])
   })
 })
 

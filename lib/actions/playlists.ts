@@ -118,7 +118,8 @@ export async function createSpotifyPlaylist(name: string, description?: string, 
   return playlistResponse.json()
 }
 
-export async function addTracksToSpotifyPlaylist(playlistId: string, trackUris: string[]) {
+/** Replaces the playlist's tracks, so calling it again after a failure never adds a track twice. */
+export async function setSpotifyPlaylistTracks(playlistId: string, trackUris: string[]) {
   const headers = await getAuthHeaders()
   const batchSize = 100
   
@@ -127,7 +128,8 @@ export async function addTracksToSpotifyPlaylist(playlistId: string, trackUris: 
     const response = await fetch(
       `https://api.spotify.com/v1/playlists/${playlistId}/tracks`,
       {
-        method: 'POST',
+        // PUT overwrites the playlist with the first batch, POST appends the rest.
+        method: i === 0 ? 'PUT' : 'POST',
         headers,
         body: JSON.stringify({
           uris: batch,

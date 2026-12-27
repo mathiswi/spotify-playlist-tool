@@ -80,6 +80,18 @@ interface PersistedSelection {
   selectedTracks?: string[]
 }
 
+// Keeps each track once. Tracks that come from more than one source are marked as duplicates.
+function mergeTracks(existing: EnrichedTrack[], incoming: EnrichedTrack[]): EnrichedTrack[] {
+  const merged = new Map(existing.map(track => [track.id, track]))
+
+  incoming.forEach(track => {
+    const known = merged.get(track.id)
+    merged.set(track.id, known ? { ...known, isDuplicate: true } : track)
+  })
+
+  return Array.from(merged.values())
+}
+
 export const useTrackStore = create<TrackStore>()(
   persist(
     (set, get) => ({
@@ -158,27 +170,7 @@ export const useTrackStore = create<TrackStore>()(
         allTracks.push(...tracks)
       }
       
-      // Filter duplicates - use track ID as primary key
-      const uniqueTracks = new Map<string, EnrichedTrack>()
-      const duplicateIds = new Set<string>()
-      
-      allTracks.forEach(track => {
-        const key = track.id
-        if (uniqueTracks.has(key)) {
-          duplicateIds.add(key)
-        } else {
-          uniqueTracks.set(key, track)
-        }
-      })
-      
-      const enrichedTracks = Array.from(uniqueTracks.values())
-      
-      // Mark duplicate tracks
-      enrichedTracks.forEach(track => {
-        if (duplicateIds.has(track.id)) {
-          track.isDuplicate = true
-        }
-      })
+      const enrichedTracks = mergeTracks([], allTracks)
       
       // Select all tracks by default
       const selectedTracks = new Set(enrichedTracks.map(track => track.id))
@@ -376,7 +368,7 @@ export const useTrackStore = create<TrackStore>()(
       
       // Remove any existing album tracks and add new ones
       const nonAlbumTracks = currentTracks.filter(track => !track.playlistId.startsWith('album-'))
-      const allTracks = [...nonAlbumTracks, ...albumTracks]
+      const allTracks = mergeTracks(nonAlbumTracks, albumTracks)
       
       // Select all the newly added album tracks
       const newSelectedTracks = new Set(albumTracks.map(track => track.id))
@@ -404,29 +396,11 @@ export const useTrackStore = create<TrackStore>()(
       ...track,
       playlistId: 'search-results',
       playlistName: 'Search Results',
-      isDuplicate: false
     }))
     
-    // Check for duplicates against existing tracks
-    const existingTrackIds = new Set(enrichedTracks.map(t => t.id))
-    const newTracks = enrichedSearchTracks.filter(track => !existingTrackIds.has(track.id))
-    const duplicates = enrichedSearchTracks.filter(track => existingTrackIds.has(track.id))
-    
-    // Mark duplicates
-    duplicates.forEach(track => {
-      track.isDuplicate = true
-    })
-    
-    // Merge all tracks
-    const allTracks = [...enrichedTracks, ...newTracks, ...duplicates]
-    
-    // Auto-select the new tracks
-    const newSelectedTracks = new Set(selectedTracks)
-    newTracks.forEach(track => newSelectedTracks.add(track.id))
-    
     set({ 
-      enrichedTracks: allTracks,
-      selectedTracks: newSelectedTracks
+      enrichedTracks: mergeTracks(enrichedTracks, enrichedSearchTracks),
+      selectedTracks: new Set([...selectedTracks, ...tracks.map(track => track.id)])
     })
   },
     }),

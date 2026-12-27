@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { EnrichedTrack } from '@/types/spotify'
-import { createSpotifyPlaylist, addTracksToSpotifyPlaylist } from '@/lib/actions/playlists'
+import { createSpotifyPlaylist, setSpotifyPlaylistTracks } from '@/lib/actions/playlists'
 import { useToast } from '@/hooks/use-toast'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -28,6 +28,8 @@ export function SavePlaylistDialog({ tracks }: SavePlaylistDialogProps) {
   const [isPublic, setIsPublic] = useState(false)
   const [saving, setSaving] = useState(false)
   const [success, setSuccess] = useState(false)
+  // Playlist left over from a failed attempt, so a retry fills it instead of creating another one.
+  const unfinished = useRef<{ id: string; details: string } | null>(null)
   const { toast } = useToast()
 
   const handleSave = async () => {
@@ -37,16 +39,19 @@ export function SavePlaylistDialog({ tracks }: SavePlaylistDialogProps) {
     setSuccess(false)
 
     try {
-      // Create the playlist
-      const playlist = await createSpotifyPlaylist(
-        playlistName.trim(),
-        playlistDescription.trim() || undefined,
-        isPublic
-      )
+      const name = playlistName.trim()
+      const description = playlistDescription.trim() || undefined
+      const details = JSON.stringify([name, description, isPublic])
+
+      if (unfinished.current?.details !== details) {
+        const playlist = await createSpotifyPlaylist(name, description, isPublic)
+        unfinished.current = { id: playlist.id, details }
+      }
 
       // Add tracks to the playlist
       const trackUris = tracks.map(track => track.uri)
-      await addTracksToSpotifyPlaylist(playlist.id, trackUris)
+      await setSpotifyPlaylistTracks(unfinished.current.id, trackUris)
+      unfinished.current = null
 
       setSuccess(true)
       toast({
