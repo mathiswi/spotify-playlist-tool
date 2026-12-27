@@ -1,5 +1,7 @@
 # Spotify Tracklab
 
+[![CI](https://github.com/mathiswi/spotify-playlist-tool/actions/workflows/ci.yml/badge.svg)](https://github.com/mathiswi/spotify-playlist-tool/actions/workflows/ci.yml)
+
 Combine playlists, albums and search results into one track list, clean it up, and save it back to Spotify as a new playlist.
 
 ![Selecting playlists to load tracks from](docs/screenshots/playlists.png)
@@ -46,3 +48,5 @@ You need Node.js 20.9+, a [Spotify app](https://developer.spotify.com/dashboard)
 3. In your Spotify app, add the redirect URI `https://<your-tunnel>/api/auth/callback/spotify`.
 4. Fill in `.env`. Use the tunnel URL for `NEXTAUTH_URL`, and generate `NEXTAUTH_SECRET` with `openssl rand -base64 32`. `GEMINI_API_KEY` is optional.
 5. Run `npm run dev` and open the tunnel URL.
+
+Run the tests with `npm test`. CI also runs lint, type check and build on every push to `main`.
