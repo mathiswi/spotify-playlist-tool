@@ -47,7 +47,6 @@ async function getAuthHeaders() {
   if (!session?.token?.accessToken) {
     throw new Error('No access token available. Please sign in again.')
   }
-  console.log('Using access token:', session.token.accessToken?.substring(0, 20) + '...')
   return {
     'Authorization': `Bearer ${session.token.accessToken}`,
     'Content-Type': 'application/json',

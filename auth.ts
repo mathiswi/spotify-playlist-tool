@@ -3,7 +3,7 @@ import Spotify from "next-auth/providers/spotify"
 
 const scope = "user-read-email user-read-private playlist-read-private playlist-read-collaborative playlist-modify-public playlist-modify-private user-library-read user-library-modify user-read-recently-played"
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
+export const { handlers, auth, signIn, signOut } = NextAuth((req) => ({
   providers: [
     Spotify({
       authorization: `https://accounts.spotify.com/authorize?scope=${scope}&show_dialog=true`,
@@ -12,6 +12,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
   callbacks: {
     async session({ session, token }) {
+      // HTTP requests get this object as JSON from /api/auth/session, so keep the
+      // tokens out of it. Only server-side auth() calls (no req) receive them.
+      if (req) return session
+
       // If token is invalid, mark session as invalid
       if (!token.accessToken || !token.refreshToken) {
         console.log('Session has invalid tokens, forcing re-authentication')
@@ -93,4 +97,4 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   session: {
     strategy: "jwt"
   }
-})
+}))
